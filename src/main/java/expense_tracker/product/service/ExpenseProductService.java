@@ -40,4 +40,24 @@ public class ExpenseProductService {
          List<ProductExpense> products= productExpenseRepository.findAll();
         return products;
     }
+
+    public ProductExpenseResponse update(Long id, ProductExpenseRequest req) {
+
+        ProductExpense product = productExpenseRepository.findById(id)
+                .orElseThrow(()->new NotFoundProductExpenseException("no product found with id " + id));
+
+               product.setName(req.getName());
+               product.setQty(req.getQty());
+               product.setAmount(req.getAmount());
+
+       ProductExpense saved= productExpenseRepository.save(product);
+        return ProductExpenseResponse.fromEntityToResponse(saved);
+    }
+
+    public String delete(Long id) {
+        ProductExpense product = productExpenseRepository.findById(id)
+                .orElseThrow(()->new NotFoundProductExpenseException("no product found with id " + id));
+        productExpenseRepository.deleteById(id);
+        return "la remozione è avenuto con successo";
+    }
 }
