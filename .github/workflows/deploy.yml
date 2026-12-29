@@ -42,8 +42,4 @@ jobs:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
           password: ${{ secrets.SERVER_PASSWORD }}
-          script: |
-            mkdir -p /home/debian/app
-            pkill -f "/home/debian/app/.*\.jar" || true
-            sleep 2
-            nohup java -jar /home/debian/app/*.jar > /home/debian/app.log 2>&1 &
+          script: APP_DIR="/home/debian/app" mkdir -p "$APP_DIR" if [ -f "$APP_DIR/app.pid" ]; then kill "$(cat "$APP_DIR/app.pid")" 2>/dev/null || true sleep 3 fi JAR_FILE=$(ls -t "$APP_DIR"/*.jar | head -n 1) setsid java -jar "$JAR_FILE" > /home/debian/app.log 2>&1 < /dev/null & echo $! > "$APP_DIR/app.pid" sleep 2
